@@ -35,11 +35,22 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+## Module 1
+1.Walk me through your architecture. Why this many parts?
+Ans-We are creating Finacledesk which is a modular architecture where each component has different responsibilities. The UI handles user interaction, main.py the API requestes,gemini_client.py communicates wth the Gemini ,manages token usages
+
+Having different components ensures separation of concerns making it easy to debug and maintain the integrity of the code later at different stages without affecting the entire system
+
+2.What happens when the model's API fails or limits you?
+Ans-We would use exponential backoff in which there is a certain amount of waiting period between each requests we send for retrying after it failed . At the end the GeminiAPIError will render a user-friendly message like Please Try Later , ensuring graceful degredation
+
+3.What data goes to the model, and should it?
+Ans-
+The user message and the system instructions which mainly refers to teh expectation , the role and the proper context to be given to an agent to build that particular part of the feature.
+
+4.What does one answer cost, and how slow is it?
+Ans-One answer costs tokens depending upon the input and output tokens,here it is actually being traced by LangSmith. 
+
+
+5-What did you build, and how did you work?
+Ans:I have built the GeminiAPI integration in the finacle desk using G.U.I.D.E principles where we took care of the latency,the token generation ,how the failures are being handled .Kiro introduction of how exactly the requirements,reviewig plan , the verification questions all these actually helped in building that one snippet of the code step by step with proper preview than just giving one  simple block of code.
