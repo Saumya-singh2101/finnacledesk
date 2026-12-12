@@ -51,6 +51,24 @@ The user message and the system instructions which mainly refers to teh expectat
 4.What does one answer cost, and how slow is it?
 Ans-One answer costs tokens depending upon the input and output tokens,here it is actually being traced by LangSmith. 
 
-
+ 
 5-What did you build, and how did you work?
 Ans:I have built the GeminiAPI integration in the finacle desk using G.U.I.D.E principles where we took care of the latency,the token generation ,how the failures are being handled .Kiro introduction of how exactly the requirements,reviewig plan , the verification questions all these actually helped in building that one snippet of the code step by step with proper preview than just giving one  simple block of code.
+
+## Module 2
+
+1 How do you know the AI's answer is right?
+Ans-This time with each of the replies given there is a metadata is attached siting the resource and the rule from the company's handbook which it has referred to give the answer of the user's queries rather than a random answer by assumption.
+
+
+2.Which data structure or algorithm does your system rely on, and why?
+Ans-Vector embeddings,ChromaDB,Cosine similarities ,Top K retrival 
+
+Vector embeddings are the numerical representations of the text
+ChromaDB is the vector database that is actually storing the embeddings 
+Cosine similarities check how similar are the query of the user and the answer from the handbook based on the semantic search
+Top-K retrival retrives the most appropriate reference to the Gemini for the further process
+
+
+3.What did you build, and how did you work?
+Ans-We have built a RAG systsem for the company's finance handbook where individual rules are converted into embeddings and stored in ChromaDB.Using cosine similarity,relevant rules are retrived and passed to Gemini .We have followed the G.U.I.D.E principles for requirements,planning,implementation and testing.
