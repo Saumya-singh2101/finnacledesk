@@ -12,7 +12,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from langsmith import traceable
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential, RetryError
 
 load_dotenv()  # the keys come from .env; never print them
 
@@ -49,4 +49,48 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 1: start the timer before the first attempt, so duration covers retries and waits.
+    start = time.time()
+
+    # Step 2: define the single attempt as a nested function.
+    # tenacity will call this up to 3 times; each call gets a fresh client so we never
+    # hold a stale connection across retries.
+    def _attempt():
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        return client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction),
+        )
+
+    # Step 3+4: wrap _attempt with tenacity and translate RetryError → GeminiAPIError.
+    # tenacity raises its own RetryError once all attempts are exhausted, not the original
+    # exception, so we catch it here and raise the type that handler.py expects.
+    try:
+        response = retry(
+            stop=stop_after_attempt(3),
+            wait=wait_exponential(multiplier=1, min=1, max=4),
+        )(_attempt)()
+    except RetryError:
+        raise GeminiAPIError("Failed to reach Gemini after 3 attempts.")
+
+    # Step 5: validate usage_metadata — never invent or zero-fill token counts.
+    meta = response.usage_metadata
+    if meta is None:
+        raise GeminiAPIError("Gemini returned no usage metadata.")
+    input_tokens  = meta.prompt_token_count
+    output_tokens = meta.candidates_token_count
+    total_tokens  = meta.total_token_count
+    if None in (input_tokens, output_tokens, total_tokens):
+        raise GeminiAPIError("Gemini returned incomplete token counts.")
+
+    # Step 6: build and return the result dict.
+    return {
+        "reply": response.text or "",
+        "usage_metadata": {
+            "input_tokens":  input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens":  total_tokens,
+        },
+        "duration": time.time() - start,
+    }
