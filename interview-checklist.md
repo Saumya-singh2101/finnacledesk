@@ -72,3 +72,21 @@ Top-K retrival retrives the most appropriate reference to the Gemini for the fur
 
 3.What did you build, and how did you work?
 Ans-We have built a RAG systsem for the company's finance handbook where individual rules are converted into embeddings and stored in ChromaDB.Using cosine similarity,relevant rules are retrived and passed to Gemini .We have followed the G.U.I.D.E principles for requirements,planning,implementation and testing.
+
+## Module3a
+
+1-Walk me through your architecture. Why this many parts?
+Ans FinnacleDesk follows a modular architecture where handler.py handles user queries,ChromaDB stores and retrives handbook embeddings ,the UI handles user interaction, main.py the API requestes,gemini_client.py communicates wth the Gemini ,manages token usages,MCP provides tools to access the employee-specific information.
+
+2-What is the agent not allowed to do, and how is that enforced?
+Ans-The agent is not allowed to access another employee's expense claims.This is enforced by giving get_my_expense_claims no input parameters from the AI model.
+
+
+3-What data goes to the model, and should it?
+Ans
+The model receives the user's query and passage from the relevant handbook passages.Once the agent is integrated it can recieve the authenticated employee's own expense claims through MCP.
+
+
+4-What did you build, and how did you work?	
+Ans
+In Module 3a,I implemented the get_my_expenses_claims tool using FastMCP,which retrives employee-specific expense claims from a CSV file and returns them in JSON format.I have followed G.U.I.D.E principles.
