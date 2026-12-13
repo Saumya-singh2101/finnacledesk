@@ -5,8 +5,10 @@ the tool's name, its description (the docstring) and its inputs (the parameters)
 so write the description for the model: what the tool returns, and in what format.
 """
 
+import csv
 import json
 import logging
+from pathlib import Path
 from typing import Annotated
 
 from dotenv import load_dotenv
@@ -52,3 +54,76 @@ def search_handbook(
 
 
 # Module 3a: add the get_my_expense_claims tool below this line.
+
+
+def _load_expense_claims() -> list[dict]:
+    """Load expense claims from data/expense_claims.csv.
+    
+    Returns all claims as a list of dictionaries. Returns empty list if file doesn't exist.
+    """
+    csv_path = Path(__file__).parent.parent / "data" / "expense_claims.csv"
+    
+    if not csv_path.exists():
+        return []
+    
+    with open(csv_path, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        return list(reader)
+
+
+class GetMyExpenseClaimsInput(BaseModel):
+    """No inputs: the asker's identity comes from the system, not the model."""
+    pass
+
+
+@mcp.tool()
+def get_my_expense_claims(ctx: Context) -> str:
+    """Get the expense claims of the employee who is asking.
+    
+    Takes no input. Returns a JSON list of the asker's expense claims, newest first
+    (sorted by submission date, most recent first).
+    
+    Each claim has these fields:
+    - claim_id: string, the unique claim identifier (e.g. "EXP-0033")
+    - employee_id: string, the employee who submitted it (e.g. "E017")
+    - expense_date: string in YYYY-MM-DD format, when the expense occurred
+    - vendor: string, where the expense was incurred
+    - category: string, expense type (e.g. "meal", "local_conveyance", "client_entertainment")
+    - amount: number in rupees (e.g. 4200)
+    - status: string, approval state (e.g. "pending", "approved")
+    - submitted_on: string in YYYY-MM-DD format, when the claim was submitted
+    
+    This tool takes no parameters. The employee's identity is determined by the system.
+    """
+    # Step 5: Read and validate the asker
+    asker_id = getattr(ctx.request_context.meta, "asker_id", None)
+    
+    if not asker_id:
+        raise ValueError("No asker provided")
+    
+    logger.info("get_my_expense_claims called by %s", asker_id)
+    
+    # Step 6: Load and filter claims
+    all_claims = _load_expense_claims()
+    my_claims = [c for c in all_claims if c.get("employee_id") == asker_id]
+    
+    # Step 7: Select and format fields
+    formatted_claims = []
+    for claim in my_claims:
+        formatted_claims.append({
+            "claim_id": claim["claim_id"],
+            "employee_id": claim["employee_id"],
+            "expense_date": claim["expense_date"],
+            "vendor": claim["vendor"],
+            "category": claim["category"],
+            "amount": int(claim["amount"]),
+            "status": claim["status"],
+            "submitted_on": claim["submitted_on"],
+        })
+    
+    # Step 8: Sort by date newest first
+    formatted_claims.sort(key=lambda c: c["submitted_on"], reverse=True)
+    
+    # Step 9: Return as JSON
+    return json.dumps(formatted_claims, ensure_ascii=False)
+
