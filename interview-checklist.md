@@ -104,3 +104,19 @@ ans-The system uses langgraph's stategraph,a directed graph with nodes and condi
 
 4-What did you build, and how did you work?	
 ans-i implemented a security guard in guard.py and a tool calling agent in agent.py using LangGraph.I followed the G.U.I.D.E workflow with Kiro,verifiying requirements and reviewing the plans.
+
+
+## Module 4
+
+1-What is the agent not allowed to do, and how is that enforced?
+Ans The AI is not allowed to approve or reject expense claims independetly.Gemini only extracts reciept information ,while deterministic Python code enforces financial rules
+
+2-Which data structure or algorithm does your system rely on, and why?
+AnsThe system uses a hash set of normalized tuples to detect the dupicate claims.
+It provides an average of O(1) lookup complexity,making the duplicates efficiently to be handled when the number of claims increases.
+
+3-What does one answer cost, and how slow is it?
+Ans The claim decision function incurs no additional AI API cost beacuse it runs entirely in Python.Only receipt extraction requires a Gemini API call..Exact cost and latency depend on token consumption and measured execution time.
+
+4-What did you build, and how did you work?
+Ans  I implemented decide_claim() function in claim_rules.py to validate meal limits,submission deadlines and duplicate claims,it determines whether a claim is approved,refused or sent for the manager review
