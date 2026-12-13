@@ -84,9 +84,23 @@ Ans-The agent is not allowed to access another employee's expense claims.This is
 
 3-What data goes to the model, and should it?
 Ans
-The model receives the user's query and passage from the relevant handbook passages.Once the agent is integrated it can recieve the authenticated employee's own expense claims through MCP.
+The model receives the user's query and passage from the relevant handbook passages.Once the agent is integrated it can recieve the authenticated employee's own expense claims through MCP.Only releveant and authorized data should be shared following the prinicple of minimization.
 
 
 4-What did you build, and how did you work?	
 Ans
 In Module 3a,I implemented the get_my_expenses_claims tool using FastMCP,which retrives employee-specific expense claims from a CSV file and returns them in JSON format.I have followed G.U.I.D.E principles.
+
+## Module3b
+1-Walk me through your architecture. Why this many parts?
+ans-Module3b consists of the security guard and a LangGraph-based agent.The guard validates requests before AI execution,while the agent connects model and tool nodes through conditional edges
+
+2-What is the agent not allowed to do, and how is that enforced?
+ans-The agent cannot access other employees' expense claims or exxceed 4 ai calls  per request.A regex-based guard detects unauthorized staff ids,while mcd provided asker_id for data acess
+
+
+3-Which data structure or algorithm does your system rely on, and why?
+ans-The system uses langgraph's stategraph,a directed graph with nodes and conditional edges.This enabled a structured state management and controlled routing
+
+4-What did you build, and how did you work?	
+ans-i implemented a security guard in guard.py and a tool calling agent in agent.py using LangGraph.I followed the G.U.I.D.E workflow with Kiro,verifiying requirements and reviewing the plans.
