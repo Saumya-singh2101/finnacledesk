@@ -119,4 +119,15 @@ It provides an average of O(1) lookup complexity,making the duplicates efficient
 Ans The claim decision function incurs no additional AI API cost beacuse it runs entirely in Python.Only receipt extraction requires a Gemini API call..Exact cost and latency depend on token consumption and measured execution time.
 
 4-What did you build, and how did you work?
-Ans  I implemented decide_claim() function in claim_rules.py to validate meal limits,submission deadlines and duplicate claims,it determines whether a claim is approved,refused or sent for the manager review
+Ans  I implemented decide_claim() function in claim_rules.py to validate meal limits,submission deadlines and duplicate claims,it determines whether a claim is approved,refused or sent for the manager review.
+
+
+## Module 5
+1- What is the agent not allowed to do, and how is that enforced?
+Ans The agent cannot independently approve claims it requires a manger's review.This is enforced through Human-in-the-Loop approval,HMAC-signed tokens.
+
+2-Which data structure or algorithm does your system rely on, and why?
+Ans The system uses HMAC-SHAH256 for token integrity , constant-time comparison to mitigate timing attacks,and atomic sql updates to prevent  race conditions
+
+3-What did you build, and how did you work?
+Ans We implemented four functions in links.py for signature generation, token creation, validation and decision recording.I have followed the G.U.I.D.E workflow using Kiro and validated the implemetation.
