@@ -131,3 +131,21 @@ Ans The system uses HMAC-SHAH256 for token integrity , constant-time comparison 
 
 3-What did you build, and how did you work?
 Ans We implemented four functions in links.py for signature generation, token creation, validation and decision recording.I have followed the G.U.I.D.E workflow using Kiro and validated the implemetation.
+
+
+
+
+## Module6
+Walk me through your architecture. Why this many parts?
+ans the architecture consists of scenarios.yaml for defining evaluation cases,test_eval.py for executing them, model_mode.py for managing live,record and replay modes , and Github actions for automated CI.This separation ensures modularity , reproducibility and indepenedent testing
+
+How do you know the AI's answer is right?
+ans We use predefined evaluation scenarios with expected outomes and compare the, against the system's actual responses.We also measure task sucess and hallucination rate,while Github Action helps detetct regressions whenever the code is pushed
+
+What does one answer cost, and how slow is it?
+ans In replay mode,the API cost is zero because previdously recorded gemini responses are reused without making live API calls.The evaluation report measures latency and cost to monitor system performance
+
+What did you build, and how did you work?
+ans I added two evaulation scenarios in scenarios.yaml
+1) normal reciept automatically approved
+2) a prompt injected recipet that requires a manger review.
