@@ -238,3 +238,8 @@ Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write 
 **Student said:** "yes proceed"
 **Done:** Code generation plan approved, implementing decide_claim()
 **Decision:** Code generation plan approved
+
+## Finish, 2026-12-13T15:34:29Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE \"AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_\". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message \"Module 4: deciding a claim in code\"."
+**Done:** Implemented decide_claim() with three rules (FIN-001, FIN-003, FIN-008), all tests pass
+**Decision:** Module 4 complete, preparing for commit
